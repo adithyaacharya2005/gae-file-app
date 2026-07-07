@@ -1,0 +1,30 @@
+# app.yaml — Google App Engine Configuration
+# This file tells GAE how to deploy the app.
+# For local development, we use: python app.py
+# For real deployment: gcloud app deploy
+
+runtime: python311         # GAE Python 3.11 runtime
+instance_class: F2         # 512MB RAM, 1.2 GHz
+
+# Environment variables (would be Secret Manager in production)
+env_variables:
+  FLASK_ENV: "development"
+  GCS_BUCKET_NAME: "my-cloud-storage-bucket"
+  GOOGLE_CLOUD_PROJECT: "my-gae-project"
+
+# URL routing (GAE dispatches these to Flask)
+handlers:
+  - url: /static
+    static_dir: static
+
+  - url: /.*
+    script: auto             # Route everything to Flask (app.py)
+
+# Auto-scaling config
+automatic_scaling:
+  min_instances: 0          # Scale to zero when idle
+  max_instances: 5
+  target_cpu_utilization: 0.65
+
+# Required Python packages (deployed via requirements.txt)
+# Run: pip install -r requirements.txt
